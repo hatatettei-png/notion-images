@@ -1,4 +1,4 @@
-const NOTION_VERSION = "2026-03-11";
+const NOTION_VERSION = "2022-06-28";
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
