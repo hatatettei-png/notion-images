@@ -41,34 +41,59 @@ const PAGE_HTML = `<!doctype html>
     <p class="hint">転送キーはこの画面から送信するだけで、ページ内には保存しません。</p>
   </main>
   <script>
-    const form = document.getElementById("upload-form");
-    const button = document.getElementById("submit");
-    const status = document.getElementById("status");
-    form.addEventListener("submit", async (event) => {
+    async function uploadPhoto(event) {
       event.preventDefault();
+      const form = document.getElementById("upload-form");
+      const button = document.getElementById("submit");
+      const status = document.getElementById("status");
+      const pageId = document.getElementById("page-id").value.trim();
+      const transferKey = document.getElementById("transfer-key").value;
       const file = document.getElementById("photo").files[0];
-      if (!file) return;
+
+      status.textContent = "送信処理を開始しました。";
+      if (!pageId || !transferKey || !file) {
+        status.textContent = "エラー: ページID、転送キー、写真をすべて入力してください。";
+        return false;
+      }
+
       button.disabled = true;
+      button.textContent = "送信中...";
       status.textContent = "アップロード中です。画面を閉じずにお待ちください。";
+
       const body = new FormData();
-      body.append("page_id", document.getElementById("page-id").value.trim());
+      body.append("page_id", pageId);
       body.append("file", file, file.name);
+
       try {
         const response = await fetch("/upload", {
           method: "POST",
-          headers: { "X-Transfer-Key": document.getElementById("transfer-key").value },
+          headers: { "X-Transfer-Key": transferKey },
           body
         });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "アップロードに失敗しました。");
-        status.textContent = "Notionへの追加が完了しました。\n画像: " + result.filename;
+        const raw = await response.text();
+        let result;
+        try { result = JSON.parse(raw); }
+        catch { throw new Error("サーバーから予期しない応答がありました（HTTP " + response.status + "）。"); }
+
+        if (!response.ok) {
+          throw new Error((result.error || "アップロードに失敗しました。") + "（HTTP " + response.status + "）");
+        }
+        if (result.ok !== true) {
+          throw new Error("サーバーから成功確認が返されませんでした。入力内容は消去していません。");
+        }
+
+        status.textContent = "Notionへの追加が完了しました。\n画像: " + (result.filename || file.name);
         form.reset();
       } catch (error) {
-        status.textContent = "エラー: " + error.message;
+        status.textContent = "送信エラー: " + (error && error.message ? error.message : String(error)) + "\n入力内容は保持しています。";
       } finally {
         button.disabled = false;
+        button.textContent = "Notionに写真を追加";
       }
-    });
+      return false;
+    }
+    document.getElementById("upload-form").addEventListener("submit", uploadPhoto);
+    document.getElementById("status").textContent = "画面の準備ができました。";
   </script>
 </body>
 </html>`;
