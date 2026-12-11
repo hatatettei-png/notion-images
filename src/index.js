@@ -37,7 +37,7 @@ const PAGE_HTML = `<!doctype html>
       <input id="photo" name="file" type="file" accept="image/jpeg,image/png,image/webp" required>
       <button id="submit" type="submit">Notionに写真を追加</button>
     </form>
-    <p id="status" role="status" aria-live="polite"></p>
+    <p id="status" role="status" aria-live="polite">ページを読み込みました。送信前に必要事項を入力してください。</p>
     <p class="hint">転送キーはこの画面から送信するだけで、ページ内には保存しません。</p>
   </main>
   <script>
@@ -82,10 +82,10 @@ const PAGE_HTML = `<!doctype html>
           throw new Error("サーバーから成功確認が返されませんでした。入力内容は消去していません。");
         }
 
-        status.textContent = "Notionへの追加が完了しました。\n画像: " + (result.filename || file.name);
+        status.textContent = "Notionへの追加が完了しました。\\n画像: " + (result.filename || file.name);
         form.reset();
       } catch (error) {
-        status.textContent = "送信エラー: " + (error && error.message ? error.message : String(error)) + "\n入力内容は保持しています。";
+        status.textContent = "送信エラー: " + (error && error.message ? error.message : String(error)) + "\\n入力内容は保持しています。";
       } finally {
         button.disabled = false;
         button.textContent = "Notionに写真を追加";
