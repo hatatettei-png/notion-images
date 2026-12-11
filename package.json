@@ -1,0 +1,14 @@
+{
+  "name": "notion-images",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A secure Cloudflare Worker for uploading photos to Notion pages",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
